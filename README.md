@@ -1,262 +1,32 @@
-# tb-shop
+# Model Craft
 
+## Overview
+Model Craft is a revolutionary platform developed by Айбагаров С. Ж. at the Al-Farabi Kazakh National University, Almaty, Kazakhstan. It addresses the gap between theoretical knowledge and practical application in the field of machine learning (ML). Aimed at both novices and experienced professionals, Model Craft makes machine learning accessible and comprehensible to all user levels by offering an interactive, no-code learning environment.
 
-Monorepo for a Shopify store build that includes:
-- a Shopify **theme** (`dj-fantastic-theme`)
-- a Shopify **app** (`dj-fantastic-app`)
-- a packaged theme export (`dj-fantastic-theme.zip`)
+## Features
 
+### Interactive Learning Without Coding
+Model Craft enables users to experiment with various machine learning algorithms through visual interfaces instead of traditional coding. This approach demystifies machine learning, making it accessible to a broader audience, including those without programming skills.
 
-Repo is primarily **Liquid**, with **JavaScript** and **CSS**. :contentReference[oaicite:0]{index=0}
+### Extensive Data Preprocessing Tools
+With a comprehensive suite of tools for cleaning, normalizing, and categorizing data, Model Craft significantly simplifies one of the most labor-intensive aspects of machine learning. Users can focus more on data analysis and interpretation, rather than on data preparation.
 
+### Flexible and Customizable ML Models
+Through an intuitive interface, users can easily adjust model parameters to suit specific tasks and datasets. This flexibility ensures optimal outcomes and enhances user engagement with the learning process.
 
----
+### Advanced Data Visualization
+Model Craft utilizes advanced visualization libraries such as Plotly, Seaborn, and Matplotlib to provide powerful tools for analyzing and presenting results. Visual data representation not only simplifies interpretation but also aids in identifying patterns and anomalies.
 
+### Accessibility and Openness
+Developed using popular open-source tools and frameworks like Streamlit for web interfaces and GitHub for deployment, Model Craft ensures easy integration with existing projects and workflows, promoting accessibility and collaborative development.
 
-## Repository layout
+## Getting Started
 
+To get started with Model Craft, please ensure you have the following prerequisites installed on your system:
+- Python 3.6 or higher
+- Required Python packages: Streamlit, Plotly, Seaborn, Matplotlib
 
-```txt
-.
-├─ admin/                  # Admin tooling / scripts (shop management utilities)
-├─ dj-fantastic-app/        # Shopify app (embedded app / extensions / server)
-├─ dj-fantastic-theme/      # Shopify theme source (Liquid/JS/CSS/assets)
-├─ dj-fantastic-theme.zip   # Theme export artifact
-└─ README.md
+Clone the repository and follow the instructions in the `installation_guide.txt` for setting up the environment and launching the application.
 
-Note: Keep the ZIP as a build artifact; treat dj-fantastic-theme/ as the source of truth.
-
-Prerequisites
-
-Node.js (LTS recommended)
-
-Git
-
-Shopify CLI (for theme/app dev)
-
-A Shopify Partner account + development store
-
-Quick start
-1) Clone
-git clone https://github.com/enka1504/tb-shop.git
-cd tb-shop
-2) Theme development (recommended workflow)
-
-From the theme directory:
-
-cd dj-fantastic-theme
-shopify theme dev
-
-Common theme commands:
-
-shopify theme dev             # run local preview
-shopify theme pull            # pull live theme into local
-shopify theme push            # push local changes to store
-shopify theme check           # theme linting (if configured)
-
-If you use multiple stores/themes, set an explicit store:
-
-shopify theme dev --store your-store.myshopify.com
-3) App development (if applicable)
-
-From the app directory:
-
-cd ../dj-fantastic-app
-npm install
-npm run dev
-
-If this is a Shopify CLI-generated app, you’ll typically use:
-
-shopify app dev
-Environment variables
-
-Create local environment files as needed:
-
-dj-fantastic-app/.env (or .env.local)
-
-admin/.env (if admin tooling uses secrets)
-
-Typical values you may need (depends on implementation):
-
-SHOPIFY_API_KEY
-
-SHOPIFY_API_SECRET
-
-SCOPES
-
-SHOP
-
-DATABASE_URL
-
-Never commit secrets. Use .env* entries in .gitignore.
-
-Build & release
-Theme ZIP
-
-If you keep dj-fantastic-theme.zip in the repo:
-
-Update it only from the current dj-fantastic-theme/ source
-
-Do not manually edit ZIP contents
-
-Prefer a scripted export step (example):
-
-cd dj-fantastic-theme
-shopify theme package
-
-(If theme package isn’t used in your CLI version, zip the folder via a script and ensure node_modules is excluded.)
-
-Style guide (Liquid / Theme / Frontend)
-
-This repo is theme-heavy, so consistency matters more than cleverness.
-
-1) Liquid conventions
-
-File organization
-
-sections/ for page-level or major components
-
-snippets/ for reusable partials
-
-templates/ minimal logic; delegate to sections/snippets
-
-Keep logic close to where it renders, but avoid duplicating logic across templates.
-
-Naming
-
-CSS classes: kebab-case (BEM acceptable)
-
-Snippets: component-name.liquid (kebab-case)
-
-Variables: snake_case in Liquid:
-
-{% assign product_handle = product.handle %}
-
-Whitespace & readability
-
-Prefer {% liquid %} blocks for multiple assigns/conditions:
-
-{% liquid
-  assign has_media = product.media.size > 0
-  assign show_badge = product.available == false
-%}
-
-Avoid deep nesting; extract into snippets when conditions grow.
-
-Do
-
-Guard against blank / empty values:
-
-{% if product.metafields.custom.badge != blank %}
-  ...
-{% endif %}
-
-Use default filter for safe fallbacks:
-
-{{ section.settings.title | default: 'Featured' }}
-
-Don’t
-
-Don’t perform heavy loops in multiple places; compute once and pass via snippet params.
-
-Don’t mix presentation with complex business rules—prefer computed flags.
-
-2) Theme JSON / schema conventions
-
-Section schema
-
-Group settings logically: content → layout → style → advanced
-
-Use consistent IDs:
-
-title, subtitle, description
-
-padding_top, padding_bottom
-
-bg_color, text_color, accent_color
-
-Keep defaults sensible and non-breaking.
-
-Blocks
-
-Prefer blocks for repeatable UI (slides, cards, icons)
-
-Provide a max limit where performance matters:
-
-{ "type": "text", "name": "Item", "limit": 12 }
-3) JavaScript conventions (theme)
-
-Goals
-
-Progressive enhancement first (site works without JS where possible)
-
-No global pollution: scope your modules/classes
-
-Use event delegation for dynamic content (cart drawer, quick add, etc.)
-
-Patterns
-
-Use data-* hooks instead of class hooks:
-
-<button data-cart-add>...</button>
-
-Keep selectors centralized per component.
-
-Error handling
-
-Network calls must handle:
-
-non-200 responses
-
-JSON parse failures
-
-empty cart states
-
-4) CSS conventions
-
-Use a consistent methodology (BEM or utility-first—pick one and stick to it)
-
-Component styles live near their section/snippet (if your build allows), otherwise keep a clear index:
-
-base/, components/, sections/, utilities/
-
-Avoid overly-specific selectors; keep specificity low.
-
-Git conventions
-Branching
-
-main is deployable
-
-Feature branches:
-
-feat/<short-description>
-
-fix/<short-description>
-
-chore/<short-description>
-
-Commits (recommended)
-
-Use Conventional Commits:
-
-feat(theme): add sticky header behavior
-
-fix(cart): prevent drawer crash on empty items
-
-chore: bump dependencies
-
-QA checklist (theme)
-
-Before pushing to production:
-
-Test: Home, Collection, PDP, Cart, Search, Account
-
-Mobile + desktop
-
-Cart add/remove/update quantity
-
-Variant changes + price/media updates
-
-No Liquid errors in Theme Editor
-
-Lighthouse sanity check (especially CLS on PDP/collection)
+## Contact
+For inquiries, please contact Dean Javior. via email: deanj0125@gmail.com
